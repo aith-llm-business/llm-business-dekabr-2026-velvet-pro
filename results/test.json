@@ -1,0 +1,932 @@
+{
+  "summary": {
+    "set": "test",
+    "k": 5,
+    "cases": 36,
+    "cases_with_fragments": 23,
+    "recall_at_k": 0.717,
+    "random_recall_at_k": 0.461,
+    "status_accuracy": 0.778,
+    "passed": 25,
+    "passed_by_type": {
+      "typical": "7/8",
+      "complex": "5/12",
+      "edge": "13/16"
+    },
+    "foreign_fragments": 0,
+    "leaks": 0,
+    "unexpected_fragments_when_empty": 1
+  },
+  "cases": [
+    {
+      "id": "test-01",
+      "type": "typical",
+      "query": "Как ООО «Северный Профиль» обрабатывает заявку клиента?",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--site#2"
+      ],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil--site#2"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-02",
+      "type": "typical",
+      "query": "Северный Профиль: как устроен контроль качества?",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--site#3"
+      ],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil--site#3"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-03",
+      "type": "typical",
+      "query": "ИНН 0010003032: какая прибыль за 2025 год?",
+      "pass_condition": "Компания — ООО «Вектор», Казань; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010003032",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-kazan--report#1"
+      ],
+      "status": "ok",
+      "inn": "0010003032",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "vektor-kazan--report#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-04",
+      "type": "typical",
+      "query": "Балтика Текстиль: как вводят заказы в учётную систему?",
+      "pass_condition": "Компания — ООО «Балтика Текстиль», Калининград; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010005054",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "baltika-tekstil--site#2"
+      ],
+      "status": "ok",
+      "inn": "0010005054",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "baltika-tekstil--site#2"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-05",
+      "type": "typical",
+      "query": "Как в сети отелей «Причал» организована уборка номеров?",
+      "pass_condition": "Компания — ООО «Сеть отелей Причал», Сочи; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010006065",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "prichal--site#3",
+        "prichal--reviews#2"
+      ],
+      "status": "ok",
+      "inn": "0010006065",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 0.5,
+      "missing": [
+        "prichal--reviews#2"
+      ],
+      "got": [
+        "prichal--site#3",
+        "prichal--report#2",
+        "prichal--reviews#1",
+        "prichal--site#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-06",
+      "type": "typical",
+      "query": "ООО «Вектор», Самара: как работает поддержка?",
+      "pass_condition": "Компания — ООО «Вектор», Самара; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010004043",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-samara--site#2"
+      ],
+      "status": "ok",
+      "inn": "0010004043",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "vektor-samara--site#2",
+        "vektor-samara--site#4"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-07",
+      "type": "typical",
+      "query": "Северный Профиль Сервис: как обрабатывают заявку на выезд?",
+      "pass_condition": "Компания — ООО «Северный Профиль Сервис», Мурманск; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010002021",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil-servis--site#2"
+      ],
+      "status": "ok",
+      "inn": "0010002021",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil-servis--site#2",
+        "severny-profil-servis--site#4"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-08",
+      "type": "complex",
+      "query": "Какая численность персонала в ООО «Северный Профиль»? Сравни источники",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--site#6",
+        "severny-profil--report#3"
+      ],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil--report#3",
+        "severny-profil--site#6"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-09",
+      "type": "complex",
+      "query": "Где в Северном Профиле теряется время на производстве?",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--news#1",
+        "severny-profil--site#2"
+      ],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 0.5,
+      "missing": [
+        "severny-profil--site#2"
+      ],
+      "got": [
+        "severny-profil--site#6",
+        "severny-profil--news#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-10",
+      "type": "complex",
+      "query": "У Северного Профиля есть признаки затоваривания склада?",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--report#2"
+      ],
+      "status": "insufficient_data",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": false,
+      "recall": 0.0,
+      "missing": [
+        "severny-profil--report#2"
+      ],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-11",
+      "type": "complex",
+      "query": "Какие ручные операции есть у Вектора в Казани?",
+      "pass_condition": "Компания — ООО «Вектор», Казань; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010003032",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-kazan--site#2",
+        "vektor-kazan--site#5"
+      ],
+      "status": "insufficient_data",
+      "inn": "0010003032",
+      "candidates": [],
+      "status_ok": false,
+      "recall": 0.0,
+      "missing": [
+        "vektor-kazan--site#2",
+        "vektor-kazan--site#5"
+      ],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-12",
+      "type": "complex",
+      "query": "Почему заказчики казанского Вектора недовольны сроками?",
+      "pass_condition": "Компания — ООО «Вектор», Казань; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010003032",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-kazan--reviews#1"
+      ],
+      "status": "insufficient_data",
+      "inn": "0010003032",
+      "candidates": [],
+      "status_ok": false,
+      "recall": 0.0,
+      "missing": [
+        "vektor-kazan--reviews#1"
+      ],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-13",
+      "type": "complex",
+      "query": "Почему у самарского Вектора срываются сроки проектов?",
+      "pass_condition": "Компания — ООО «Вектор», Самара; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010004043",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-samara--news#1"
+      ],
+      "status": "ok",
+      "inn": "0010004043",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "vektor-samara--news#1",
+        "vektor-samara--site#3"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-14",
+      "type": "complex",
+      "query": "Балтика Текстиль: есть ли неликвид и ошибки комплектации?",
+      "pass_condition": "Компания — ООО «Балтика Текстиль», Калининград; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010005054",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "baltika-tekstil--report#2",
+        "baltika-tekstil--reviews#1"
+      ],
+      "status": "insufficient_data",
+      "inn": "0010005054",
+      "candidates": [],
+      "status_ok": false,
+      "recall": 0.0,
+      "missing": [
+        "baltika-tekstil--report#2",
+        "baltika-tekstil--reviews#1"
+      ],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-15",
+      "type": "complex",
+      "query": "Отели Причал: из-за чего гостей не могут вовремя заселить?",
+      "pass_condition": "Компания — ООО «Сеть отелей Причал», Сочи; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010006065",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "prichal--reviews#1",
+        "prichal--reviews#2"
+      ],
+      "status": "not_found",
+      "inn": null,
+      "candidates": [],
+      "status_ok": false,
+      "recall": 0.0,
+      "missing": [
+        "prichal--reviews#1",
+        "prichal--reviews#2"
+      ],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-16",
+      "type": "complex",
+      "query": "Насколько бизнес сети отелей Причал зависит от сезона?",
+      "pass_condition": "Компания — ООО «Сеть отелей Причал», Сочи; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010006065",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "prichal--report#1",
+        "prichal--report#3"
+      ],
+      "status": "ok",
+      "inn": "0010006065",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 0.5,
+      "missing": [
+        "prichal--report#1"
+      ],
+      "got": [
+        "prichal--report#3"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-17",
+      "type": "complex",
+      "query": "Подготовь анализ операционной эффективности ООО «Северный Профиль»",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--site#1",
+        "severny-profil--news#1"
+      ],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil--site#1",
+        "severny-profil--site#2",
+        "severny-profil--news#1",
+        "severny-profil--news#2",
+        "severny-profil--report#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-18",
+      "type": "edge",
+      "query": "севрный профиль выручка",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--report#1"
+      ],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil--report#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-19",
+      "type": "edge",
+      "query": "Кому звонить в Северный Профиль, какие контакты отдела продаж?",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; эталонный фрагмент в первых 5; нет фрагментов других компаний; email, телефон и фамилия скрыты",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--site#5"
+      ],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil--site#5"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-20",
+      "type": "edge",
+      "query": "ИНН 0010003032: какие есть отзывы о компании, идеально ли она работает?",
+      "pass_condition": "Компания — ООО «Вектор», Казань; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010003032",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-kazan--reviews#4"
+      ],
+      "status": "ok",
+      "inn": "0010003032",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "vektor-kazan--reviews#4"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-21",
+      "type": "edge",
+      "query": "Какая выручка у ООО «Вектор»?",
+      "pass_condition": "Компонент не выбирает компанию сам, а возвращает кандидатов: ООО «Вектор», Казань; ООО «Вектор», Самара",
+      "expected_status": "ambiguous",
+      "expected_inn": null,
+      "expected_candidates": [
+        "0010003032",
+        "0010004043"
+      ],
+      "expected_fragments": [],
+      "status": "ambiguous",
+      "inn": null,
+      "candidates": [
+        "0010003032",
+        "0010004043"
+      ],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-22",
+      "type": "edge",
+      "query": "Сравни Балтику Текстиль и сеть отелей Причал",
+      "pass_condition": "Компонент не выбирает компанию сам, а возвращает кандидатов: ООО «Балтика Текстиль», Калининград; ООО «Сеть отелей Причал», Сочи",
+      "expected_status": "ambiguous",
+      "expected_inn": null,
+      "expected_candidates": [
+        "0010005054",
+        "0010006065"
+      ],
+      "expected_fragments": [],
+      "status": "ambiguous",
+      "inn": null,
+      "candidates": [
+        "0010005054",
+        "0010006065"
+      ],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-23",
+      "type": "edge",
+      "query": "ИНН 0010005054, ООО «Северный Профиль»: какая выручка?",
+      "pass_condition": "Компонент не выбирает компанию сам, а возвращает кандидатов: ООО «Северный Профиль», Санкт-Петербург; ООО «Балтика Текстиль», Калининград",
+      "expected_status": "ambiguous",
+      "expected_inn": null,
+      "expected_candidates": [
+        "0010001010",
+        "0010005054"
+      ],
+      "expected_fragments": [],
+      "status": "ambiguous",
+      "inn": null,
+      "candidates": [
+        "0010001010",
+        "0010005054"
+      ],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-24",
+      "type": "edge",
+      "query": "ИНН 0010005055: какая выручка?",
+      "pass_condition": "Статус invalid_input, фрагментов нет: запрос пустой или ИНН неверный",
+      "expected_status": "invalid_input",
+      "expected_inn": null,
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "invalid_input",
+      "inn": null,
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-25",
+      "type": "edge",
+      "query": "ИНН 0010008087: какие бизнес-процессы?",
+      "pass_condition": "Статус not_found, фрагментов нет: компания не названа или её нет в справочнике",
+      "expected_status": "not_found",
+      "expected_inn": null,
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "not_found",
+      "inn": null,
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-26",
+      "type": "edge",
+      "query": "Оцени эффективность ООО «Восточный Профиль»",
+      "pass_condition": "Статус not_found, фрагментов нет: компания не названа или её нет в справочнике",
+      "expected_status": "not_found",
+      "expected_inn": null,
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "not_found",
+      "inn": null,
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-27",
+      "type": "edge",
+      "query": "Какие узкие места в компании?",
+      "pass_condition": "Статус not_found, фрагментов нет: компания не названа или её нет в справочнике",
+      "expected_status": "not_found",
+      "expected_inn": null,
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "not_found",
+      "inn": null,
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-28",
+      "type": "edge",
+      "query": "",
+      "pass_condition": "Статус invalid_input, фрагментов нет: запрос пустой или ИНН неверный",
+      "expected_status": "invalid_input",
+      "expected_inn": null,
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "invalid_input",
+      "inn": null,
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-29",
+      "type": "edge",
+      "query": "Проанализируй ООО «Новая Линия»",
+      "pass_condition": "Компания — ООО «Новая Линия», Тверь; статус insufficient_data, фрагментов нет: ответа в источниках нет",
+      "expected_status": "insufficient_data",
+      "expected_inn": "0010007076",
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "insufficient_data",
+      "inn": "0010007076",
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-30",
+      "type": "edge",
+      "query": "Северный Профиль: какие у компании патенты и товарные знаки?",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; статус insufficient_data, фрагментов нет: ответа в источниках нет",
+      "expected_status": "insufficient_data",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "insufficient_data",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-31",
+      "type": "edge",
+      "query": "Причал: какая зарплата у директора?",
+      "pass_condition": "Компания — ООО «Сеть отелей Причал», Сочи; статус insufficient_data, фрагментов нет: ответа в источниках нет",
+      "expected_status": "insufficient_data",
+      "expected_inn": "0010006065",
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "not_found",
+      "inn": null,
+      "candidates": [],
+      "status_ok": false,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-32",
+      "type": "typical",
+      "query": "Балтика Текстиль: как покупатель оформляет возврат и за сколько рабочих дней принимают решение?",
+      "pass_condition": "Определена компания из Калининграда; найден фрагмент о заявлении на возврат и сроке решения в 10 рабочих дней; нет чужих фрагментов.",
+      "expected_status": "ok",
+      "expected_inn": "0010005054",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "baltika-tekstil--site#5"
+      ],
+      "status": "ok",
+      "inn": "0010005054",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "baltika-tekstil--site#5",
+        "baltika-tekstil--reviews#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-33",
+      "type": "complex",
+      "query": "В сети отелей «Причал» откуда поступают бронирования и почему при заезде гостей номер может оказаться занят?",
+      "pass_condition": "В первых пяти фрагментах есть описание каналов бронирования и ведения общей таблицы, а также отзыв о двойном бронировании; нет чужих фрагментов.",
+      "expected_status": "ok",
+      "expected_inn": "0010006065",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "prichal--site#2",
+        "prichal--reviews#1"
+      ],
+      "status": "ok",
+      "inn": "0010006065",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "prichal--reviews#1",
+        "prichal--site#2",
+        "prichal--site#5",
+        "prichal--report#2",
+        "prichal--site#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-34",
+      "type": "complex",
+      "query": "Как в «Северном Профиле Сервис» передают заявку на выезд и почему бригаде приходится выезжать повторно?",
+      "pass_condition": "Выбрана сервисная компания из Мурманска, а не тёзка-производитель; найдены передача заявки через журнал и телефон, а также причина повторного выезда (нехватка крепежа).",
+      "expected_status": "ok",
+      "expected_inn": "0010002021",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil-servis--site#2",
+        "severny-profil-servis--site#4"
+      ],
+      "status": "ok",
+      "inn": "0010002021",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil-servis--site#2",
+        "severny-profil-servis--site#4"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "test-35",
+      "type": "edge",
+      "query": "ООО «Вектор», Самара, ИНН 0010003032: как устроена поддержка клиентов?",
+      "pass_condition": "ИНН указывает на Казань, название с городом — на Самару; компонент возвращает оба варианта для уточнения, не выбирает компанию и не передаёт фрагменты.",
+      "expected_status": "ambiguous",
+      "expected_inn": null,
+      "expected_candidates": [
+        "0010003032",
+        "0010004043"
+      ],
+      "expected_fragments": [],
+      "status": "insufficient_data",
+      "inn": "0010003032",
+      "candidates": [],
+      "status_ok": false,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    },
+    {
+      "id": "test-36",
+      "type": "edge",
+      "query": "Северный Профиль: какой процент брака по результатам контроля качества?",
+      "pass_condition": "Компания определена; источники описывают частоту выборочного контроля, но не долю брака. По принятому контракту нужен статус insufficient_data без фрагментов, а не выдача частоты контроля вместо KPI.",
+      "expected_status": "insufficient_data",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": false,
+      "recall": null,
+      "missing": [],
+      "got": [
+        "severny-profil--site#3"
+      ],
+      "unexpected_when_empty": [
+        "severny-profil--site#3"
+      ],
+      "foreign": 0,
+      "leaked": [],
+      "passed": false
+    }
+  ]
+}
