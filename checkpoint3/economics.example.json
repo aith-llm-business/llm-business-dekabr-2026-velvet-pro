@@ -1,0 +1,28 @@
+{
+  "currency": "USD",
+  "monthly_solved_tasks": null,
+  "api_fixed_month_usd": null,
+  "api_credit_fee_fraction": null,
+  "external_fixed_month_usd": 0,
+  "external_per_solved_usd": 0,
+  "server": {
+    "model": "openai/gpt-oss-20b",
+    "configuration": null,
+    "price_source": null,
+    "throughput_source": null,
+    "assumptions": null,
+    "as_of": null,
+    "purchase_usd": null,
+    "lifetime_months": null,
+    "powered_hours_month": null,
+    "usable_fraction": null,
+    "prefill_tokens_per_second": null,
+    "decode_tokens_per_second": null,
+    "overhead_seconds_per_call": null,
+    "idle_kw": null,
+    "incremental_busy_kw": null,
+    "electricity_usd_per_kwh": null,
+    "hosting_month_usd": null,
+    "maintenance_month_usd": null
+  }
+}

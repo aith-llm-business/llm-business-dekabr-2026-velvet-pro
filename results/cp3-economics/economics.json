@@ -1,0 +1,92 @@
+{
+  "currency": "USD",
+  "monthly_solved_tasks": 40,
+  "lines": [
+    {
+      "name": "claude-haiku-5-5",
+      "fixed": 0,
+      "variable": 0.0010833333333333333,
+      "at_expected": 0.043333333333333335,
+      "full_cost_per_solved": 0.0010833333333333333,
+      "kind": "api",
+      "monthly_interval_usd": [
+        0.04,
+        0.04666666666666666
+      ]
+    },
+    {
+      "name": "amazon/nova-2-lite-v1",
+      "fixed": 0,
+      "variable": 0.0042534096,
+      "at_expected": 0.170136384,
+      "full_cost_per_solved": 0.0042534096,
+      "kind": "api"
+    },
+    {
+      "name": "openai/gpt-oss-20b",
+      "fixed": 0,
+      "variable": 0.0004870184210526316,
+      "at_expected": 0.019480736842105262,
+      "full_cost_per_solved": 0.0004870184210526316,
+      "kind": "api"
+    },
+    {
+      "name": "Свой сервер: openai/gpt-oss-20b",
+      "fixed": 139.3131763730023,
+      "variable": 0.0001469605326513755,
+      "capacity": 97128,
+      "kind": "server",
+      "at_expected": 139.31905479430836,
+      "full_cost_per_solved": 3.4829763698577088,
+      "estimated_seconds_per_solved": 13.343123636851479
+    }
+  ],
+  "intersections": [
+    {
+      "api": "claude-haiku-5-5",
+      "tasks": 148779.60601967602,
+      "within_capacity": false
+    },
+    {
+      "api": "amazon/nova-2-lite-v1",
+      "tasks": 33925.460681033466,
+      "within_capacity": true
+    },
+    {
+      "api": "openai/gpt-oss-20b",
+      "tasks": 409674.8851437252,
+      "within_capacity": false
+    }
+  ],
+  "server_cheaper_than_same_model_api": null,
+  "server_cheaper_than_all_apis": null,
+  "lowest_at_expected": "openai/gpt-oss-20b",
+  "server_assumptions": {
+    "model": "openai/gpt-oss-20b",
+    "configuration": "DPC Intel Core i5-14400F, MSI RTX 5060 Ti 16GB, RAM 32GB, NVMe 1TB, Linux, llama.cpp CUDA, GPT-OSS-20B MXFP4; один поток, контекст 8192; до 4096 выходных токенов",
+    "price_source": "https://www.dpc-spb.ru/pc/intel-core-i5-14400f-plus-rtx-5060-ti-16gb",
+    "throughput_source": "https://www.hardware-corner.net/llamacpp-blackwell-seed-boost/",
+    "assumptions": "Сценарные, не локальный замер: 36 мес, 720 ч/мес, коэффициент 0.5 на пики/простои; prefill 3000 tok/s, decode 80 tok/s с запасом к тесту 4k (4534/94), 1 с прочих накладных расходов; 60 Вт базово и дополнительно 220 Вт при инференсе на розетке, 15 руб/кВт·ч (12.08 руб без НДС для НН, добавлен запас), размещение 1000 руб/мес и обслуживание 2500 руб/мес, без остаточной стоимости. Локальная успешность и число токенов предполагаются такими же, как в API, требуют повторной проверки.",
+    "as_of": "2026-12-22",
+    "purchase_usd": 3220.7125465981826,
+    "lifetime_months": 36,
+    "powered_hours_month": 720,
+    "usable_fraction": 0.5,
+    "prefill_tokens_per_second": 3000,
+    "decode_tokens_per_second": 80,
+    "overhead_seconds_per_call": 1,
+    "idle_kw": 0.06,
+    "incremental_busy_kw": 0.22,
+    "electricity_usd_per_kwh": 0.18026376193646546,
+    "hosting_month_usd": 12.017584129097695,
+    "maintenance_month_usd": 30.04396032274424,
+    "purchase_rub": 268000,
+    "electricity_rub_per_kwh": 15,
+    "hosting_month_rub": 1000,
+    "maintenance_month_rub": 2500,
+    "rub_per_usd": 83.2114,
+    "fx_source": "https://www.cbr.ru/currency_base/dynamics/?UniDbQuery.Posted=True&UniDbQuery.VAL_NM_RQ=r01235",
+    "electricity_source": "https://ess-energy.ru/tarify/sankt-peterburg",
+    "power_source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
+  }
+}

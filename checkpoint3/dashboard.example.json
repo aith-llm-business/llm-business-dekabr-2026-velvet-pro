@@ -1,0 +1,35 @@
+{
+  "note": "Скопировать в отдельный файл evidence; заполнить фактическими сведениями по каждому из трёх контрольных прогонов. Числа null — не измерения. Не использовать smoke/dev в этих агрегатах.",
+  "models": {
+    "claude-haiku-5-5": {
+      "source": "https://disputa.ru/app/models",
+      "exclusive_window_confirmed": false,
+      "before_evidence": null,
+      "after_evidence": null,
+      "display_resolution_usd": 0.001,
+      "before": {"calls": null, "input_tokens": null, "output_tokens": null, "cost_usd": null},
+      "after": {"calls": null, "input_tokens": null, "output_tokens": null, "cost_usd": null},
+      "displayed_calls": []
+    },
+    "amazon/nova-2-lite-v1": {
+      "source": "https://disputa.ru/app/models",
+      "exclusive_window_confirmed": false,
+      "before_evidence": null,
+      "after_evidence": null,
+      "display_resolution_usd": 0.001,
+      "before": {"calls": null, "input_tokens": null, "output_tokens": null, "cost_usd": null},
+      "after": {"calls": null, "input_tokens": null, "output_tokens": null, "cost_usd": null},
+      "displayed_calls": []
+    },
+    "openai/gpt-oss-20b": {
+      "source": "https://disputa.ru/app/models",
+      "exclusive_window_confirmed": false,
+      "before_evidence": null,
+      "after_evidence": null,
+      "display_resolution_usd": 0.001,
+      "before": {"calls": null, "input_tokens": null, "output_tokens": null, "cost_usd": null},
+      "after": {"calls": null, "input_tokens": null, "output_tokens": null, "cost_usd": null},
+      "displayed_calls": []
+    }
+  }
+}

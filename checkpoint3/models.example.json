@@ -1,0 +1,38 @@
+{
+  "note": "ID подтверждены каталогом курса Disputa на 22.12.2026. Сравнение проведено; upstream не закреплён. Генерация требует --confirm-paid и --dashboard-accounting --max-calls либо --budget-usd при наличии точной цены в ответе. Фактические ставки и доказательства: tariffs.json, dashboard.json.",
+  "confirmed_disputa_models": true,
+  "api_base_url": "https://disputa.ru/api/llm/v1",
+  "catalog_source": "https://disputa.ru/app/models",
+  "catalog_as_of": "2026-12-22",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "provider": null,
+      "provider_pin_verified": false,
+      "temperature": null,
+      "max_tokens": 4096,
+      "tariff_source_disputa": null,
+      "temperature_verified": false
+    },
+    {
+      "model": "amazon/nova-2-lite-v1",
+      "provider": null,
+      "provider_pin_verified": false,
+      "temperature": null,
+      "max_tokens": 4096,
+      "tariff_source_disputa": null,
+      "temperature_verified": false
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "provider": null,
+      "provider_pin_verified": false,
+      "temperature": null,
+      "max_tokens": 4096,
+      "tariff_source_disputa": null,
+      "weights_url": "https://huggingface.co/openai/gpt-oss-20b",
+      "license": "Apache-2.0",
+      "temperature_verified": false
+    }
+  ]
+}

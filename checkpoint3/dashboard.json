@@ -1,0 +1,82 @@
+{
+  "models": {
+    "claude-haiku-5-5": {
+      "source": "https://disputa.ru/app/models",
+      "exclusive_window_confirmed": true,
+      "before_evidence": "results/cp3-evidence/disputa.md#2249",
+      "after_evidence": "results/cp3-evidence/disputa.md#2255",
+      "display_resolution_usd": 0.001,
+      "before": {
+        "calls": 2,
+        "input_tokens": 4700,
+        "output_tokens": 1500,
+        "cost_usd": 0.001,
+        "input_tokens_resolution": 100,
+        "output_tokens_resolution": 100,
+        "cost_resolution_usd": 0.001
+      },
+      "after": {
+        "calls": 21,
+        "input_tokens": 95000,
+        "output_tokens": 35100,
+        "cost_usd": 0.027,
+        "input_tokens_resolution": 100,
+        "output_tokens_resolution": 100,
+        "cost_resolution_usd": 0.001
+      },
+      "displayed_calls": []
+    },
+    "amazon/nova-2-lite-v1": {
+      "source": "https://disputa.ru/app/models",
+      "exclusive_window_confirmed": true,
+      "before_evidence": "results/cp3-evidence/disputa.md#2255",
+      "after_evidence": "results/cp3-evidence/disputa.md#2259",
+      "display_resolution_usd": 0.01,
+      "before": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0,
+        "input_tokens_resolution": 0,
+        "output_tokens_resolution": 0,
+        "cost_resolution_usd": 0
+      },
+      "after": {
+        "calls": 19,
+        "input_tokens": 65600,
+        "output_tokens": 30800,
+        "cost_usd": 0.11,
+        "input_tokens_resolution": 100,
+        "output_tokens_resolution": 100,
+        "cost_resolution_usd": 0.01
+      },
+      "displayed_calls": []
+    },
+    "openai/gpt-oss-20b": {
+      "source": "https://disputa.ru/app/models",
+      "exclusive_window_confirmed": true,
+      "before_evidence": "results/cp3-evidence/disputa.md#2259",
+      "after_evidence": "results/cp3-evidence/disputa.md#2305",
+      "display_resolution_usd": 0.001,
+      "before": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0,
+        "input_tokens_resolution": 0,
+        "output_tokens_resolution": 0,
+        "cost_resolution_usd": 0
+      },
+      "after": {
+        "calls": 19,
+        "input_tokens": 60200,
+        "output_tokens": 17200,
+        "cost_usd": 0.009,
+        "input_tokens_resolution": 100,
+        "output_tokens_resolution": 100,
+        "cost_resolution_usd": 0.001
+      },
+      "displayed_calls": []
+    }
+  }
+}
