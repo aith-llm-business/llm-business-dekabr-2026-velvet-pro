@@ -20,3 +20,8 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# Материалы курсов: чужие тексты, в публичный репозиторий не выкладываем
+private/
+private-course-base*.zip
+course_pages.jsonl

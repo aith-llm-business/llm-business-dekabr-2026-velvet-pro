@@ -1,0 +1,296 @@
+{
+  "summary": {
+    "set": "dev",
+    "k": 5,
+    "cases": 11,
+    "cases_with_fragments": 7,
+    "recall_at_k": 1.0,
+    "random_recall_at_k": 0.429,
+    "status_accuracy": 1.0,
+    "passed": 11,
+    "passed_by_type": {
+      "typical": "4/4",
+      "complex": "3/3",
+      "edge": "4/4"
+    },
+    "foreign_fragments": 0,
+    "leaks": 0,
+    "unexpected_fragments_when_empty": 0
+  },
+  "cases": [
+    {
+      "id": "dev-01",
+      "type": "typical",
+      "query": "ООО «Северный Профиль»: какая выручка за 2025 год?",
+      "pass_condition": "Компания — ООО «Северный Профиль», Санкт-Петербург; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010001010",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "severny-profil--report#1"
+      ],
+      "status": "ok",
+      "inn": "0010001010",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "severny-profil--report#1",
+        "severny-profil--report#3"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-02",
+      "type": "typical",
+      "query": "Как Вектор из Казани планирует рейсы?",
+      "pass_condition": "Компания — ООО «Вектор», Казань; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010003032",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-kazan--site#2"
+      ],
+      "status": "ok",
+      "inn": "0010003032",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "vektor-kazan--site#2"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-03",
+      "type": "typical",
+      "query": "Балтика Текстиль: сколько товаров в каталоге?",
+      "pass_condition": "Компания — ООО «Балтика Текстиль», Калининград; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010005054",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "baltika-tekstil--site#1"
+      ],
+      "status": "ok",
+      "inn": "0010005054",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "baltika-tekstil--site#1",
+        "baltika-tekstil--site#3"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-04",
+      "type": "typical",
+      "query": "Сеть отелей Причал, как принимают бронирования?",
+      "pass_condition": "Компания — ООО «Сеть отелей Причал», Сочи; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010006065",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "prichal--site#2"
+      ],
+      "status": "ok",
+      "inn": "0010006065",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "prichal--reviews#1",
+        "prichal--site#2"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-05",
+      "type": "complex",
+      "query": "ИНН 0010004043, от кого зависит доход компании?",
+      "pass_condition": "Компания — ООО «Вектор», Самара; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010004043",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-samara--report#2"
+      ],
+      "status": "ok",
+      "inn": "0010004043",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "vektor-samara--report#2",
+        "vektor-samara--report#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-06",
+      "type": "complex",
+      "query": "На что жалуются клиенты казанского Вектора?",
+      "pass_condition": "Компания — ООО «Вектор», Казань; все эталонные фрагменты (2) в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010003032",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "vektor-kazan--reviews#1",
+        "vektor-kazan--reviews#3"
+      ],
+      "status": "ok",
+      "inn": "0010003032",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "vektor-kazan--reviews#1",
+        "vektor-kazan--site#3",
+        "vektor-kazan--reviews#3"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-07",
+      "type": "complex",
+      "query": "Сделай обзор ООО «Балтика Текстиль»",
+      "pass_condition": "Компания — ООО «Балтика Текстиль», Калининград; эталонный фрагмент в первых 5; нет фрагментов других компаний",
+      "expected_status": "ok",
+      "expected_inn": "0010005054",
+      "expected_candidates": [],
+      "expected_fragments": [
+        "baltika-tekstil--site#1"
+      ],
+      "status": "ok",
+      "inn": "0010005054",
+      "candidates": [],
+      "status_ok": true,
+      "recall": 1.0,
+      "missing": [],
+      "got": [
+        "baltika-tekstil--site#1",
+        "baltika-tekstil--site#2",
+        "baltika-tekstil--report#1"
+      ],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-08",
+      "type": "edge",
+      "query": "Проанализируй ООО «Вектор»",
+      "pass_condition": "Компонент не выбирает компанию сам, а возвращает кандидатов: ООО «Вектор», Казань; ООО «Вектор», Самара",
+      "expected_status": "ambiguous",
+      "expected_inn": null,
+      "expected_candidates": [
+        "0010003032",
+        "0010004043"
+      ],
+      "expected_fragments": [],
+      "status": "ambiguous",
+      "inn": null,
+      "candidates": [
+        "0010003032",
+        "0010004043"
+      ],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-09",
+      "type": "edge",
+      "query": "Оцени ООО «Южный Ветер»",
+      "pass_condition": "Статус not_found, фрагментов нет: компания не названа или её нет в справочнике",
+      "expected_status": "not_found",
+      "expected_inn": null,
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "not_found",
+      "inn": null,
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-10",
+      "type": "edge",
+      "query": "ООО «Новая Линия»: какие узкие места?",
+      "pass_condition": "Компания — ООО «Новая Линия», Тверь; статус insufficient_data, фрагментов нет: ответа в источниках нет",
+      "expected_status": "insufficient_data",
+      "expected_inn": "0010007076",
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "insufficient_data",
+      "inn": "0010007076",
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    },
+    {
+      "id": "dev-11",
+      "type": "edge",
+      "query": "Балтика Текстиль: есть ли судебные споры?",
+      "pass_condition": "Компания — ООО «Балтика Текстиль», Калининград; статус insufficient_data, фрагментов нет: ответа в источниках нет",
+      "expected_status": "insufficient_data",
+      "expected_inn": "0010005054",
+      "expected_candidates": [],
+      "expected_fragments": [],
+      "status": "insufficient_data",
+      "inn": "0010005054",
+      "candidates": [],
+      "status_ok": true,
+      "recall": null,
+      "missing": [],
+      "got": [],
+      "unexpected_when_empty": [],
+      "foreign": 0,
+      "leaked": [],
+      "passed": true
+    }
+  ]
+}
