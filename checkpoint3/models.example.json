@@ -1,0 +1,35 @@
+{
+  "note": "ID подтверждены каталогом курса Disputa на 22.12.2026. Состав моделей предлагаем согласовать с командой. Тарифы и настройки upstream ещё не подтверждены. Генерация требует --confirm-paid и --budget-usd.",
+  "confirmed_disputa_models": true,
+  "api_base_url": "https://disputa.ru/api/llm/v1",
+  "catalog_source": "https://disputa.ru/app/models",
+  "catalog_as_of": "2026-12-22",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "provider": null,
+      "provider_pin_verified": false,
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "tariff_source_disputa": null
+    },
+    {
+      "model": "amazon/nova-2-lite-v1",
+      "provider": null,
+      "provider_pin_verified": false,
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "tariff_source_disputa": null
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "provider": null,
+      "provider_pin_verified": false,
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "tariff_source_disputa": null,
+      "weights_url": "https://huggingface.co/openai/gpt-oss-20b",
+      "license": "Apache-2.0"
+    }
+  ]
+}
