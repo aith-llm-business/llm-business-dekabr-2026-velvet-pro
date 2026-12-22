@@ -1,6 +1,8 @@
 """Локальные unit-тесты; ни одного сетевого обращения."""
 import json
 import unittest
+from tempfile import TemporaryDirectory
+from pathlib import Path
 from io import BytesIO
 from unittest.mock import patch
 from xml.etree import ElementTree
@@ -8,9 +10,9 @@ from xml.etree import ElementTree
 from context_builder import ContextBuilder
 from .benchmark import (
     ROOT, attempt_record, load_cases, load_playbook, run_case, complete_sum,
-    BASE_URL, ENDPOINT, NoRedirect, call_model, load_specs, key_from_env,
+    BASE_URL, ENDPOINT, NoRedirect, call_model, load_specs, key_from_env, main as benchmark_main,
 )
-from .economics import quantile, summarize, compare, report, svg_chart
+from .economics import quantile, summarize, compare, report, svg_chart, reconcile_dashboard
 
 SPEC = {"model": "test/model", "provider": "test-provider"}
 
@@ -106,6 +108,8 @@ class GatewayTests(unittest.TestCase):
             data = json.loads(req.data)
             self.assertNotIn("provider", data)
             self.assertNotIn("reasoning", data)
+            self.assertNotIn("temperature", data)
+            self.assertNotIn("stream", data)
             self.assertEqual(data["max_tokens"], 4096)
             self.assertEqual(row["cost_usd"], .001)
         self.assertIsNone(NoRedirect().redirect_request(None, None, 302, "", None, "https://example.org"))
@@ -120,6 +124,75 @@ class GatewayTests(unittest.TestCase):
     def test_catalog_config(self):
         specs = load_specs(ROOT/"checkpoint3"/"models.example.json")
         self.assertEqual([s["model"] for s in specs], ["claude-haiku-5-5", "amazon/nova-2-lite-v1", "openai/gpt-oss-20b"])
+
+
+    def test_dashboard_smoke_without_usage_cost(self):
+        def fake(spec, messages, key, timeout):
+            return attempt_record({
+                "model": spec["model"], "choices": [{"finish_reason": "stop",
+                    "message": {"content": "Факт [severny-profil--site#2]"}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 2}
+            }, .1, 200)
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)/"run"
+            argv = ["benchmark", "run", "--set", "test", "--case-id", "test-01",
+                    "--model", "claude-haiku-5-5", "--config", str(ROOT/"checkpoint3"/"models.example.json"),
+                    "--out", str(out), "--confirm-paid", "--dashboard-accounting", "--max-calls", "1"]
+            with patch("sys.argv", argv), patch("checkpoint3.benchmark.call_model", fake), patch("checkpoint3.benchmark.key_from_env", return_value="fake"):
+                benchmark_main()
+            manifest = json.loads((out/"manifest.json").read_text())
+            self.assertIn("finished_at", manifest)
+            self.assertEqual(manifest["billing_mode"], "dashboard")
+            row = json.loads((out/"runs.jsonl").read_text())
+            self.assertIsNone(row["cost_usd"])
+            self.assertTrue(row["solved"])
+
+    def test_dashboard_reconciliation(self):
+        groups = [{"model": "m", "calls": 1, "input_total": 10, "output_total": 2,
+                   "complete": True, "solved": 1, "cost_per_solved_usd": None}]
+        rows = [{"model": "m", "case_id": "test-01", "calls": 1,
+                 "input_tokens": 10, "output_tokens": 2}]
+        evidence = {"models": {"m": {"source": "https://disputa.ru/app/models",
+            "before_evidence": "before.png", "after_evidence": "after.png",
+            "exclusive_window_confirmed": True, "display_resolution_usd": .001,
+            "before": {"calls": 2, "input_tokens": 20, "output_tokens": 4, "cost_usd": .004},
+            "after": {"calls": 3, "input_tokens": 30, "output_tokens": 6, "cost_usd": .007},
+            "displayed_calls": [{"case_id": "test-01", "displayed_cost_usd": .003, "evidence": "recent.png"}]}}}
+        matched = reconcile_dashboard(groups, rows, evidence)
+        self.assertAlmostEqual(groups[0]["cost_per_solved_usd"], .003)
+        self.assertEqual(matched[0]["displayed_cost_usd"], .003)
+        self.assertAlmostEqual(groups[0]["dashboard"]["conservative_interval_usd"][1], .005)
+        evidence["models"]["m"]["after"]["calls"] = 4
+        with self.assertRaises(ValueError):
+            reconcile_dashboard(groups, rows, evidence)
+
+
+    def test_dashboard_rounded_tokens_keep_exact_api_cost(self):
+        groups = [{"model":"m", "calls":1, "input_total":1099, "output_total":201,
+                   "complete":True, "solved":1, "cost_usd":.0069,
+                   "cost_source":"usage.cost", "cost_per_solved_usd":.0069}]
+        ev = {"models":{"m":{"source":"https://disputa.ru/app/models", "before_evidence":"a",
+             "after_evidence":"b", "exclusive_window_confirmed":True, "display_resolution_usd":.001,
+             "before":{"calls":0,"input_tokens":0,"output_tokens":0,"cost_usd":0},
+             "after":{"calls":1,"input_tokens":1100,"output_tokens":200,"input_tokens_resolution":100,
+                      "output_tokens_resolution":100,"cost_usd":.007}}}}
+        reconcile_dashboard(groups, [], ev)
+        self.assertEqual(groups[0]["cost_usd"], .0069)
+        ev["models"]["m"]["after"]["input_tokens"] = 900
+        with self.assertRaises(ValueError):
+            reconcile_dashboard(groups, [], ev)
+
+    def test_tariff_cache_not_double_counted(self):
+        from .billing import calculate_charges
+        rates = {"models":{"m":{"p":{"input_per_million":.17,"output_per_million":.36,
+                                    "cache_read_per_million":.09,"source":"test"}}}}
+        groups = [{"model":"m"}]
+        rows = [{"model":"m","case_id":"test-32","solved":True,"outcome":"answer",
+                 "cost_usd":.0005231,"attempts":[{"provider":"p","input_tokens":3174,
+                 "output_tokens":580,"cached_tokens":2816,"reasoning_tokens":100,"cost_usd":.0005231}]}]
+        out = calculate_charges(groups, rows, rates)
+        self.assertEqual(groups[0]["tariff_attempts_verified"],1)
+        self.assertAlmostEqual(out[0]["tariff_estimate_usd"], .0005231)
 
 
 class EconomicsTests(unittest.TestCase):

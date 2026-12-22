@@ -1,0 +1,35 @@
+{
+  "started_at": "2026-12-22T19:42:25.890192+00:00",
+  "set": "test",
+  "case_ids": [
+    "test-01"
+  ],
+  "test_sha256": "25913e280df26ba3c6262ee6625f7bfdddde7a218f202e24be02e8df7fb01567",
+  "playbook_path": "analysis-playbook.md",
+  "playbook_sha256": "84edf40c9d7a6390b8ef2f5e8f41c19d395962cce3143d460ce4e8afa28e8f74",
+  "prompt_sha256": "5e88e694822c69aba57c801984c978021c472ae87399acff0bcbc7d0a1eaf5c9",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "provider": null,
+      "provider_pin_verified": false,
+      "temperature": null,
+      "max_tokens": 4096,
+      "tariff_source_disputa": null,
+      "temperature_verified": false
+    }
+  ],
+  "timeout_seconds": 120,
+  "max_retries": 0,
+  "currency": "USD",
+  "api_base_url": "https://disputa.ru/api/llm/v1",
+  "team_limit_usd": 10.0,
+  "run_budget_usd": null,
+  "reference_set_size": 36,
+  "subset": true,
+  "model_subset": true,
+  "billing_mode": "dashboard",
+  "max_calls": 1,
+  "scope": "synthetic CP2 sources; no paid search, external tools or deployment",
+  "finished_at": "2026-12-22T19:42:33.941367+00:00"
+}

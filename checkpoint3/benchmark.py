@@ -128,9 +128,11 @@ def attempt_record(response, seconds, http_status=None, error=None):
 
 def call_model(spec, messages, key, timeout):
     payload = {
-        "model": spec["model"], "messages": messages, "stream": False,
-        "temperature": spec["temperature"], "max_tokens": spec["max_tokens"],
+        # Минимальный формат из инструкции курса подтверждён smoke-запросом HTTP 200.
+        "model": spec["model"], "messages": messages, "max_tokens": spec["max_tokens"],
     }
+    if spec.get("temperature_verified") and spec.get("temperature") is not None:
+        payload["temperature"] = spec["temperature"]
     # Не предполагаем, что шлюз принимает расширения OpenRouter.
     # Передача параметров начнётся только после проверки их поддержки.
     if spec.get("provider_pin_verified") and spec.get("provider"):
@@ -151,7 +153,12 @@ def call_model(spec, messages, key, timeout):
             obj = json.load(exc)
         except (ValueError, OSError):
             obj = {}
-        return attempt_record(obj, time.perf_counter() - start, exc.code, f"http_{exc.code}")
+        record, content = attempt_record(obj, time.perf_counter() - start, exc.code, f"http_{exc.code}")
+        detail = obj.get("error") if isinstance(obj, dict) else None
+        detail = detail.get("message") if isinstance(detail, dict) else detail
+        if isinstance(detail, str):
+            record["error_message"] = detail.replace(key, "[HIDDEN]")[:500]
+        return record, content
     except (URLError, TimeoutError, OSError):
         # Не записываем текст исключений: он может содержать URL и секреты.
         return attempt_record({}, time.perf_counter() - start, error="network_or_timeout")
@@ -232,8 +239,8 @@ def load_specs(path):
             raise ValueError("Для подтверждённого provider pin укажите provider slug.")
         if token_count(spec.get("max_tokens")) is None or spec["max_tokens"] <= 0:
             raise ValueError("max_tokens должен быть положительным целым.")
-        if number(spec.get("temperature")) is None or spec["temperature"] > 2:
-            raise ValueError("temperature должна быть от 0 до 2.")
+        if spec.get("temperature_verified") and (number(spec.get("temperature")) is None or spec["temperature"] > 2):
+            raise ValueError("temperature должна быть от 0 до 2, если подтверждена поддержка.")
     return specs
 
 
@@ -264,7 +271,9 @@ def main():
     parser.add_argument("--config", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--confirm-paid", action="store_true")
-    parser.add_argument("--budget-usd", type=float, help="Допустимый расход данного прогона, не общий баланс команды.")
+    parser.add_argument("--budget-usd", type=float, help="Локальный порог только для режима с usage.cost.")
+    parser.add_argument("--dashboard-accounting", action="store_true", help="Стоимость сверяется вручную по странице Disputa.")
+    parser.add_argument("--max-calls", type=int, help="Предельное число обращений в одном dashboard-прогоне (без повторов).")
     parser.add_argument("--model", action="append", help="Выбор модели для smoke-теста (ID из конфигурации).")
     parser.add_argument("--case-id", action="append", help="Выбор кейса для smoke-теста.")
     parser.add_argument("--retries", type=int, choices=[0, 1, 2], default=0)
@@ -292,13 +301,25 @@ def main():
         return
     if not args.confirm_paid or not args.config or not args.out:
         parser.error("run требует --config, --out и --confirm-paid после согласования расходов.")
-    if number(args.budget_usd) is None or not 0 < args.budget_usd <= TEAM_LIMIT_USD:
+    if args.dashboard_accounting:
+        if args.budget_usd is not None:
+            parser.error("При dashboard-accounting денежный порог локально не контролируется; используйте --max-calls.")
+        if args.max_calls is None or not 1 <= args.max_calls <= 19 or args.retries != 0:
+            parser.error("dashboard-accounting требует --max-calls 1..19 и --retries 0. Проверьте остаток на Disputa.")
+    elif number(args.budget_usd) is None or not 0 < args.budget_usd <= TEAM_LIMIT_USD:
         parser.error("Укажите --budget-usd > 0 и не больше 10; не превышайте текущий остаток команды.")
     specs = load_specs(args.config)
     if args.model:
         if not set(args.model) <= {s["model"] for s in specs}:
             parser.error("Модель отсутствует в конфигурации.")
         specs = [s for s in specs if s["model"] in args.model]
+    if args.dashboard_accounting:
+        if len(specs) != 1:
+            parser.error("Для сверки расходов Disputa запускайте одну модель за раз (--model).")
+        planned = sum(builder.build(c["query"])["status"] == "ok" for c in cases)
+        if planned > args.max_calls:
+            parser.error(f"Запланировано {planned} обращений, это превышает --max-calls {args.max_calls}.")
+        print(f"Disputa: проверяйте общий остаток. Планируется {planned} API-вызовов; локального долларового лимита нет.")
     key = key_from_env()
     args.out.mkdir(parents=True, exist_ok=False)
     manifest = {
@@ -310,18 +331,22 @@ def main():
         "api_base_url": BASE_URL, "team_limit_usd": TEAM_LIMIT_USD,
         "run_budget_usd": args.budget_usd,
         "reference_set_size": reference_set_size,
-        "subset": bool(args.case_id or args.model),
+        "subset": bool(args.case_id), "model_subset": bool(args.model),
+        "billing_mode": "dashboard" if args.dashboard_accounting else "api_usage",
+        "max_calls": args.max_calls,
         "scope": "synthetic CP2 sources; no paid search, external tools or deployment",
     }
     write_json(args.out / "manifest.json", manifest)
     caller = lambda spec, messages: call_model(spec, messages, key, args.timeout)
     spent = 0.0
+    call_count = 0
     with (args.out / "runs.jsonl").open("x", encoding="utf-8") as journal, (
             args.out / "answers.jsonl").open("x", encoding="utf-8") as answers:
         # Порядок моделей ротационный: уменьшает влияние изменений сервиса с течением времени.
         for i, case in enumerate(cases):
             for spec in specs[i % len(specs):] + specs[:i % len(specs)]:
-                row, answer = run_case(builder, case, spec, playbook, caller, args.retries, budget_remaining=args.budget_usd-spent)
+                row, answer = run_case(builder, case, spec, playbook, caller, args.retries,
+                                       budget_remaining=None if args.dashboard_accounting else args.budget_usd-spent)
                 journal.write(json.dumps(row, ensure_ascii=False) + "\n")
                 journal.flush()
                 answers.write(json.dumps({"case_id": case["id"], "model": spec["model"],
@@ -330,11 +355,21 @@ def main():
                 print(f"{row['case_id']} {row['model']} {row['outcome']} solved={row['solved']}", flush=True)
                 if any(a["http_status"] in (401, 402, 403) for a in row["attempts"]):
                     raise SystemExit("Остановлено: проверьте доступ/баланс. Частичный журнал сохранён.")
-                if row["cost_usd"] is None:
-                    raise SystemExit("Остановлено: шлюз не сообщил стоимость попытки. Сверьте расход на странице «Доступ к моделям». Журнал сохранён.")
-                spent += row["cost_usd"]
-                if spent >= args.budget_usd:
-                    raise SystemExit("Достигнут локальный порог расхода. Журнал сохранён; проверьте общий остаток команды.")
+                call_count += row["calls"]
+                if args.dashboard_accounting:
+                    # Ошибки не повторяем: невозможно доказать, что их не тарифицировали.
+                    if row["outcome"] == "api_error" or row["input_tokens"] is None or row["output_tokens"] is None:
+                        detail = next((a.get("error_message") for a in row["attempts"] if a.get("error_message")), "")
+                        print(f"Причина (если шлюз сообщил): {detail or 'нет деталей'}")
+                        raise SystemExit("Остановлено: ошибка API/нет usage. Сверьте расходы Disputa. Журнал сохранён.")
+                    if call_count > args.max_calls:
+                        raise SystemExit("Превышен лимит обращений. Журнал сохранён.")
+                else:
+                    if row["cost_usd"] is None:
+                        raise SystemExit("Остановлено: шлюз не сообщил стоимость попытки. Сверьте расход на странице «Доступ к моделям». Журнал сохранён.")
+                    spent += row["cost_usd"]
+                    if spent >= args.budget_usd:
+                        raise SystemExit("Достигнут локальный порог расхода. Журнал сохранён; проверьте общий остаток команды.")
     manifest["finished_at"] = utc()
     write_json(args.out / "manifest.json", manifest)
 

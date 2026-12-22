@@ -1,0 +1,316 @@
+[
+  {
+    "example_run": null,
+    "model": "claude-haiku-5-5",
+    "reference_benchmark": true,
+    "provider_requested": null,
+    "providers_observed": [],
+    "model_versions_observed": [
+      "claude-haiku-5-5"
+    ],
+    "runs": 36,
+    "expected_runs": 36,
+    "complete": true,
+    "solved": 24,
+    "not_solved": 12,
+    "calls": 19,
+    "api_error_runs": 0,
+    "failed_attempts": 0,
+    "invalid_output_runs": 1,
+    "missing_cost_runs": 19,
+    "cost_usd": 0.026,
+    "cost_source": "dashboard_display_delta",
+    "cost_per_solved_usd": 0.0010833333333333333,
+    "input_total": 90344,
+    "output_total": 33661,
+    "context_seconds_total": 0.047142500116024166,
+    "quantiles": {
+      "seconds": {
+        "n": 36,
+        "missing": 0,
+        "p50": 5.866202049975982,
+        "p90": 10.187227249989519,
+        "p95": 10.822534850012744
+      },
+      "input_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 4663.5,
+        "p90": 4779.5,
+        "p95": 4916.25
+      },
+      "output_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 1060.0,
+        "p90": 2051.0,
+        "p95": 2199.0
+      },
+      "total_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 5731.0,
+        "p90": 6852.5,
+        "p95": 7017.75
+      }
+    },
+    "api_branch_seconds": {
+      "n": 19,
+      "p50": 8.88505390001228,
+      "p90": 10.787896060012281,
+      "p95": 12.126360090018698
+    },
+    "dashboard": {
+      "source": "https://disputa.ru/app/models",
+      "before_evidence": "results/cp3-evidence/disputa.md#2249",
+      "after_evidence": "results/cp3-evidence/disputa.md#2255",
+      "before": {
+        "calls": 2,
+        "input_tokens": 4700,
+        "output_tokens": 1500,
+        "cost_usd": 0.001,
+        "input_tokens_resolution": 100,
+        "output_tokens_resolution": 100,
+        "cost_resolution_usd": 0.001
+      },
+      "after": {
+        "calls": 21,
+        "input_tokens": 95000,
+        "output_tokens": 35100,
+        "cost_usd": 0.027,
+        "input_tokens_resolution": 100,
+        "output_tokens_resolution": 100,
+        "cost_resolution_usd": 0.001
+      },
+      "display_resolution_usd": 0.001,
+      "observed_difference_usd": 0.026,
+      "conservative_interval_usd": [
+        0.024,
+        0.027999999999999997
+      ]
+    },
+    "cost_per_solved_interval_usd": [
+      0.001,
+      0.0011666666666666665
+    ],
+    "dashboard_individual_calls_matched": 0,
+    "dashboard_example": null,
+    "tariff_total_usd": 0.0258649,
+    "tariff_attempts_verified": 0,
+    "tariff_attempts_estimated": 19
+  },
+  {
+    "example_run": {
+      "case_id": "test-01",
+      "attempt_costs_usd": [
+        0.00751784
+      ],
+      "input_tokens": 3398,
+      "output_tokens": 2326,
+      "total_cost_usd": 0.00751784
+    },
+    "model": "amazon/nova-2-lite-v1",
+    "reference_benchmark": true,
+    "provider_requested": null,
+    "providers_observed": [
+      "Amazon Bedrock"
+    ],
+    "model_versions_observed": [
+      "amazon/nova-2-lite-v1"
+    ],
+    "runs": 36,
+    "expected_runs": 36,
+    "complete": true,
+    "solved": 25,
+    "not_solved": 11,
+    "calls": 19,
+    "api_error_runs": 0,
+    "failed_attempts": 0,
+    "invalid_output_runs": 0,
+    "missing_cost_runs": 0,
+    "cost_usd": 0.10633524,
+    "cost_source": "usage.cost",
+    "cost_per_solved_usd": 0.0042534096,
+    "input_total": 65628,
+    "output_total": 30792,
+    "context_seconds_total": 0.049437600013334304,
+    "quantiles": {
+      "seconds": {
+        "n": 36,
+        "missing": 0,
+        "p50": 3.120744600018952,
+        "p90": 10.705010100005893,
+        "p95": 11.72033847500279
+      },
+      "input_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 3380.5,
+        "p90": 3469.0,
+        "p95": 3588.5
+      },
+      "output_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 418.5,
+        "p90": 2302.5,
+        "p95": 2395.75
+      },
+      "total_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 3835.0,
+        "p90": 5729.0,
+        "p95": 5801.25
+      }
+    },
+    "api_branch_seconds": {
+      "n": 19,
+      "p50": 7.865384200005792,
+      "p90": 11.655617480003274,
+      "p95": 12.763266489998204
+    },
+    "dashboard": {
+      "source": "https://disputa.ru/app/models",
+      "before_evidence": "results/cp3-evidence/disputa.md#2255",
+      "after_evidence": "results/cp3-evidence/disputa.md#2259",
+      "before": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0,
+        "input_tokens_resolution": 0,
+        "output_tokens_resolution": 0,
+        "cost_resolution_usd": 0
+      },
+      "after": {
+        "calls": 19,
+        "input_tokens": 65600,
+        "output_tokens": 30800,
+        "cost_usd": 0.11,
+        "input_tokens_resolution": 100,
+        "output_tokens_resolution": 100,
+        "cost_resolution_usd": 0.01
+      },
+      "display_resolution_usd": 0.01,
+      "observed_difference_usd": 0.11,
+      "conservative_interval_usd": [
+        0.1,
+        0.12
+      ]
+    },
+    "dashboard_individual_calls_matched": 0,
+    "dashboard_example": null,
+    "tariff_total_usd": 0.10633524,
+    "tariff_attempts_verified": 19,
+    "tariff_attempts_estimated": 0
+  },
+  {
+    "example_run": {
+      "case_id": "test-01",
+      "attempt_costs_usd": [
+        0.0001991
+      ],
+      "input_tokens": 3118,
+      "output_tokens": 812,
+      "total_cost_usd": 0.0001991
+    },
+    "model": "openai/gpt-oss-20b",
+    "reference_benchmark": true,
+    "provider_requested": null,
+    "providers_observed": [
+      "Amazon Bedrock",
+      "CoreWeave",
+      "Groq"
+    ],
+    "model_versions_observed": [
+      "openai/gpt-oss-20b"
+    ],
+    "runs": 36,
+    "expected_runs": 36,
+    "complete": true,
+    "solved": 19,
+    "not_solved": 17,
+    "calls": 19,
+    "api_error_runs": 0,
+    "failed_attempts": 0,
+    "invalid_output_runs": 8,
+    "missing_cost_runs": 0,
+    "cost_usd": 0.00925335,
+    "cost_source": "usage.cost",
+    "cost_per_solved_usd": 0.0004870184210526316,
+    "input_total": 60246,
+    "output_total": 17151,
+    "context_seconds_total": 0.04984910017810762,
+    "quantiles": {
+      "seconds": {
+        "n": 36,
+        "missing": 0,
+        "p50": 1.0783982500142884,
+        "p90": 4.278142199997092,
+        "p95": 4.849970650029718
+      },
+      "input_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 3102.5,
+        "p90": 3194.0,
+        "p95": 3288.25
+      },
+      "output_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 274.5,
+        "p90": 1071.0,
+        "p95": 2137.0
+      },
+      "total_tokens": {
+        "n": 36,
+        "missing": 0,
+        "p50": 3385.5,
+        "p90": 4201.0,
+        "p95": 5306.0
+      }
+    },
+    "api_branch_seconds": {
+      "n": 19,
+      "p50": 2.0483328999835066,
+      "p90": 4.830960620031692,
+      "p95": 5.48528280000318
+    },
+    "dashboard": {
+      "source": "https://disputa.ru/app/models",
+      "before_evidence": "results/cp3-evidence/disputa.md#2259",
+      "after_evidence": "results/cp3-evidence/disputa.md#2305",
+      "before": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0,
+        "input_tokens_resolution": 0,
+        "output_tokens_resolution": 0,
+        "cost_resolution_usd": 0
+      },
+      "after": {
+        "calls": 19,
+        "input_tokens": 60200,
+        "output_tokens": 17200,
+        "cost_usd": 0.009,
+        "input_tokens_resolution": 100,
+        "output_tokens_resolution": 100,
+        "cost_resolution_usd": 0.001
+      },
+      "display_resolution_usd": 0.001,
+      "observed_difference_usd": 0.009,
+      "conservative_interval_usd": [
+        0.008,
+        0.009999999999999998
+      ]
+    },
+    "dashboard_individual_calls_matched": 0,
+    "dashboard_example": null,
+    "tariff_total_usd": 0.00925335,
+    "tariff_attempts_verified": 19,
+    "tariff_attempts_estimated": 0
+  }
+]

@@ -63,12 +63,110 @@ def summarize(manifest, rows):
             "invalid_output_runs": sum(r["outcome"] == "invalid_output" for r in group),
             "missing_cost_runs": sum(r["cost_usd"] is None for r in group),
             "cost_usd": cost if group else None,
+            "cost_source": "usage.cost" if cost is not None else None,
             "cost_per_solved_usd": cost/solved if present and cost is not None and solved else None,
             "input_total": input_total, "output_total": output_total,
             "context_seconds_total": sum(r["context_seconds"] for r in group),
             "quantiles": stats,
+            "api_branch_seconds": {"n": sum(r["calls"] > 0 for r in group),
+                **{f"p{int(q*100)}": quantile([r["seconds"] for r in group if r["calls"] > 0], q)
+                   for q in (0.5, 0.9, 0.95)}},
         })
     return groups
+
+
+def reconcile_dashboard(groups, rows, evidence):
+    """Сверка округлённых агрегатов Disputa. Не подменяем неизвестную точную цену нулём."""
+    models = evidence.get("models", {})
+    reconciled = []
+    for group in groups:
+        ev = models.get(group["model"])
+        if ev is None:
+            continue
+        model = group["model"]
+        if ev.get("exclusive_window_confirmed") is not True:
+            raise ValueError(f"{model}: окно расходов не изолировано от других запросов команды.")
+        if not ev.get("source") or not ev.get("before_evidence") or not ev.get("after_evidence"):
+            raise ValueError(f"{model}: нужны ссылка и ссылки/имена доказательств до и после.")
+        before, after = ev["before"], ev["after"]
+        for field in ("calls", "input_tokens", "output_tokens"):
+            if number(before.get(field)) is None or number(after.get(field)) is None:
+                raise ValueError(f"{model}: не заполнено {field} до/после.")
+            value = after[field]-before[field]
+            expected = group[{"calls": "calls", "input_tokens": "input_total", "output_tokens": "output_total"}[field]]
+            # Панель сокращает токены до десятых долей тысячи. Счётчик вызовов точен.
+            tolerance = sum(snap.get(field + "_resolution", 0) for snap in (before, after))
+            if field == "calls":
+                tolerance = 0
+            if expected is None or abs(value-expected) > tolerance:
+                raise ValueError(f"{model}: {field}: дельта панели {value}, журнал {expected}; допуск {tolerance}, нельзя утверждать сверку.")
+        resolution = nonnegative(ev, "display_resolution_usd", True)
+        start = nonnegative(before, "cost_usd")
+        end = nonnegative(after, "cost_usd")
+        delta = round(end-start, 10)
+        if delta < 0:
+            raise ValueError(f"{model}: счётчик расходов уменьшился.")
+        # Консервативная неопределённость: до одного шага отображения на каждое считывание.
+        tolerance = sum(snap.get("cost_resolution_usd", resolution) for snap in (before, after))
+        cost_low = max(0, delta-tolerance)
+        cost_high = delta+tolerance
+        api_cost = group.get("cost_usd")
+        if api_cost is not None and not cost_low-1e-10 <= api_cost <= cost_high+1e-10:
+            raise ValueError(f"{model}: точная сумма usage.cost не согласуется с округлённой панелью.")
+        group["dashboard"] = {
+            "source": ev["source"], "before_evidence": ev["before_evidence"], "after_evidence": ev["after_evidence"],
+            "before": before, "after": after, "display_resolution_usd": resolution,
+            "observed_difference_usd": delta,
+            "conservative_interval_usd": [cost_low, cost_high],
+        }
+        if api_cost is None:
+            group["cost_usd"] = delta
+            group["cost_source"] = "dashboard_display_delta"
+            group["cost_per_solved_usd"] = delta/group["solved"] if group["complete"] and group["solved"] and delta > 0 else None
+            group["cost_per_solved_interval_usd"] = [cost_low/group["solved"], cost_high/group["solved"]] if group["solved"] else None
+        # Не приписываем сумму агрегата отдельным запускам. Индивидуальные значения
+        # переносим только при наличии доказательств и явном соответствии case_id → строка.
+        paid_rows = [r for r in rows if r["model"] == model and r["calls"] > 0]
+        individual = ev.get("displayed_calls", [])
+        seen = set()
+        for item in individual:
+            case_id = item.get("case_id")
+            if case_id in seen:
+                raise ValueError(f"{model}: дублирующийся case_id {case_id}.")
+            seen.add(case_id)
+            r = next((r for r in paid_rows if r["case_id"] == case_id), None)
+            v = number(item.get("displayed_cost_usd"))
+            if not r or r["calls"] != 1 or v is None or not item.get("evidence"):
+                raise ValueError(f"{model}: не доказано соответствие отдельного вызова {case_id}.")
+            reconciled.append({"model": model, "case_id": case_id, "input_tokens": r["input_tokens"],
+                               "output_tokens": r["output_tokens"], "displayed_cost_usd": v,
+                               "display_resolution_usd": resolution, "evidence": item["evidence"],
+                               "cost_source": "dashboard_recent_call_rounded"})
+        if len(individual) == len(paid_rows) and individual:
+            total_display = sum(item["displayed_cost_usd"] for item in individual)
+            if abs(total_display-delta) > (len(individual)+2)*resolution+1e-10:
+                raise ValueError(f"{model}: сумма отображаемых вызовов не согласуется с агрегатом в пределах округления.")
+        group["dashboard_individual_calls_matched"] = len(individual)
+        group["dashboard_example"] = next((r for r in reconciled if r["model"] == model), None)
+    return reconciled
+
+
+def load_runs(paths):
+    manifests, all_rows = [], []
+    for path in paths:
+        manifests.append(json.loads((path/"manifest.json").read_text(encoding="utf-8")))
+        all_rows += [json.loads(line) for line in (path/"runs.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    base = manifests[0]
+    if len(manifests) > 1:
+        for other in manifests[1:]:
+            for field in ("set", "case_ids", "test_sha256", "playbook_sha256", "prompt_sha256"):
+                if base.get(field) != other.get(field):
+                    raise ValueError(f"Несопоставимые прогоны: {field}.")
+        specs = [spec for m in manifests for spec in m["models"]]
+        if len({spec["model"] for spec in specs}) != len(specs):
+            raise ValueError("Повторная модель в нескольких каталогах: выберите один контрольный прогон.")
+        base = dict(base, models=specs, subset=any(m.get("subset") for m in manifests))
+    return base, all_rows
 
 
 def nonnegative(conf, key, positive=False):
@@ -97,9 +195,12 @@ def compare(groups, config):
             raise ValueError(f"{group['model']}: нельзя оценить цену решения (нет полного журнала/стоимости/успехов).")
         variable = group["cost_per_solved_usd"]*(1+fee)+external_variable
         fixed = api_fixed+external_fixed
-        lines.append({"name": group["model"], "fixed": fixed, "variable": variable,
-                      "at_expected": fixed+n*variable, "full_cost_per_solved": fixed/n+variable,
-                      "kind": "api"})
+        line = {"name": group["model"], "fixed": fixed, "variable": variable,
+                "at_expected": fixed+n*variable, "full_cost_per_solved": fixed/n+variable, "kind": "api"}
+        if group.get("cost_per_solved_interval_usd"):
+            line["monthly_interval_usd"] = [fixed+n*(v*(1+fee)+external_variable)
+                                           for v in group["cost_per_solved_interval_usd"]]
+        lines.append(line)
     server = config["server"]
     model = server["model"]
     matching = next((g for g in groups if g["model"] == model), None)
@@ -176,15 +277,31 @@ def report(groups, economics=None):
     text = ["# Чекпоинт 3 — расчёт по журналу",
             "", "p50/p90/p95 — линейная интерполяция Type 7; отсутствующие значения исключаются отдельно по каждой метрике, n указан. "
             "Даже при 36 наблюдениях p95 определяется несколькими крайними значениями, поэтому это оценка, а не гарантированный SLA.",
-            "", "| Модель | Запуски | Решено | Вызовы | Ошибки API | Ошибочные попытки | Некорректный результат | Пропуски цены | Сумма, USD | USD/решение |",
-            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+            "", "| Модель | Запуски | Решено | Вызовы | Ошибки API | Ошибочные попытки | Некорректный результат | Пропуски цены API | Сумма, USD | USD/решение | Источник цены |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for g in groups:
-        text.append(f"| {g['model']} | {g['runs']}/{g['expected_runs']} | {g['solved']} | {g['calls']} | {g['api_error_runs']} | {g['failed_attempts']} | {g['invalid_output_runs']} | {g['missing_cost_runs']} | {format_num(g['cost_usd'])} | {format_num(g['cost_per_solved_usd'])} |")
+        text.append(f"| {g['model']} | {g['runs']}/{g['expected_runs']} | {g['solved']} | {g['calls']} | {g['api_error_runs']} | {g['failed_attempts']} | {g['invalid_output_runs']} | {g['missing_cost_runs']} | {format_num(g['cost_usd'])} | {format_num(g['cost_per_solved_usd'])} | {g.get('cost_source') or 'неизвестно'} |")
     for g in groups:
         text += ["", f"### {g['model']}", f"Провайдеры: {', '.join(g['providers_observed']) or 'не получены'}; версии: {', '.join(g['model_versions_observed']) or 'не получены'}.",
                  "", "| Метрика | n | Пропуски | p50 | p90 | p95 |", "|---|---:|---:|---:|---:|---:|"]
         for metric, stat in g["quantiles"].items():
             text.append("| " + " | ".join([metric]+[format_num(stat[k]) for k in ("n","missing","p50","p90","p95")]) + " |")
+        a = g["api_branch_seconds"]
+        text += ["", f"Только запуски с API (n={a['n']}): p50/p90/p95 полного времени = "
+                 f"{format_num(a['p50'])} / {format_num(a['p90'])} / {format_num(a['p95'])} с."]
+        if g.get("dashboard"):
+            d = g["dashboard"]
+            text += ["", f"Сверено по панели Disputa: {format_num(d['after']['cost_usd'])} − {format_num(d['before']['cost_usd'])} = {format_num(d['observed_difference_usd'])} USD.",
+                     f"Консервативный интервал округления панели: {d['conservative_interval_usd']} USD.",
+                     f"Дельта вызовов точная; дельты токенов согласуются с журналом в пределах разрешения панели. Сопоставлены отдельные отображаемые вызовы: {g['dashboard_individual_calls_matched']}/{g['calls']}.",
+                     f"Источник итоговой цены: {g['cost_source']}. Нули на панели не доказывают бесплатность."]
+            ex = g.get("dashboard_example")
+            if ex:
+                text.append(f"Пример: {ex['case_id']}, {ex['input_tokens']} входных и {ex['output_tokens']} выходных токенов; один вызов на панели = {ex['displayed_cost_usd']:.3f} USD (округлено), источник: {ex['evidence']}.")
+        if g.get("tariff_total_usd") is not None:
+            text += ["", f"Сумма по публичным ставкам: {g['tariff_total_usd']:.8f} USD; "
+                     f"сверено точных вызовов: {g['tariff_attempts_verified']}; оценено без usage.cost: {g['tariff_attempts_estimated']}. "
+                     "Подробности: charges.jsonl. Оценки не заменяют измеренную цену."]
         example = g["example_run"]
         if example:
             parts = " + ".join(format_num(v) for v in example["attempt_costs_usd"])
@@ -196,6 +313,9 @@ def report(groups, economics=None):
                  "|---|---:|---:|---:|---:|"]
         for line in economics["lines"]:
             text.append("| " + " | ".join([line["name"]]+[format_num(line[k]) for k in ("fixed","variable","at_expected","full_cost_per_solved")]) + " |")
+        for line in economics["lines"]:
+            if line.get("monthly_interval_usd"):
+                text.append(f"Интервал месячных расходов {line['name']} из-за точности панели: {line['monthly_interval_usd']} USD (график по центральной оценке).")
         text += ["", f"Предел сервера: {economics['lines'][-1]['capacity']} решённых задач/мес.",
                  f"Сервер дешевле API той же модели: {economics['server_cheaper_than_same_model_api'] or 'нет диапазона в пределах мощности'}.",
                  f"Сервер дешевле всех API: {economics['server_cheaper_than_all_apis'] or 'нет диапазона в пределах мощности'}.",
@@ -234,8 +354,9 @@ def svg_chart(e):
         parts += [f'<path d="M {X(0)} {Y(line["fixed"])} L {X(end)} {Y(line["fixed"]+end*line["variable"])}" stroke="{color}" stroke-width="2.8" fill="none"/>',
                   f'<path d="M 88 {535+i*21} h 24" stroke="{color}" stroke-width="3"/>',
                   f'<text x="120" y="{539+i*21}">{html.escape(line["name"])}</text>']
-    for x, label, color in [(expected, "Ожидаемая нагрузка", "#475569"), (cap, "Предел сервера", "#7c3aed")]:
-        parts += [f'<path d="M {X(x)} {top} V {top+height}" stroke="{color}" stroke-dasharray="4 4"/>']
+    for x, label, color in [(expected, "Пилот", "#475569"), (cap, "Предел сервера", "#7c3aed")]:
+        parts += [f'<path d="M {X(x)} {top} V {top+height}" stroke="{color}" stroke-dasharray="4 4" stroke-width="1.5"/>',
+                  f'<text x="{X(x)+5 if x == expected else X(x)-5}" y="{top+15}" text-anchor="{"start" if x == expected else "end"}" font-size="12" fill="{color}">{label}: {x:,.0f}</text>']
     # Метки пересечений нумерованы в нижней легенде, чтобы не перекрывать линии.
     for i, item in enumerate(e["intersections"]):
         if item["within_capacity"]:
@@ -246,22 +367,35 @@ def svg_chart(e):
     parts += [f'<text x="560" y="539">Ожидаемая нагрузка: {expected:,}</text>',
               f'<text x="560" y="560">Предел сервера: {cap:,}</text>']
     for i, item in enumerate(e["intersections"]):
-        if item["within_capacity"]:
-            parts.append(f'<text x="560" y="{581+i*17}">{i+1}: {html.escape(item["api"])} — {item["tasks"]:,.0f}</text>')
+        if item["tasks"] is not None and item["tasks"] >= 0:
+            status = f"{i+1}: " if item["within_capacity"] else "вне мощности: "
+            parts.append(f'<text x="560" y="{581+i*17}" font-size="11">{status}{html.escape(item["api"])} — {item["tasks"]:,.0f}</text>')
     parts += ["</g></svg>"]
     return "\n".join(parts)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run_dir", type=Path)
+    parser.add_argument("run_dir", type=Path, nargs="+")
     parser.add_argument("--economics", type=Path)
+    parser.add_argument("--dashboard", type=Path, help="Снимки расходов до/после с фактическими доказательствами.")
+    parser.add_argument("--tariffs", type=Path, help="Снимок опубликованных тарифов для сверки и оценок отдельных вызовов.")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    manifest = json.loads((args.run_dir/"manifest.json").read_text(encoding="utf-8"))
-    rows = [json.loads(line) for line in (args.run_dir/"runs.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    manifest, rows = load_runs(args.run_dir)
     groups = summarize(manifest, rows)
+    reconciled = reconcile_dashboard(groups, rows, json.loads(args.dashboard.read_text(encoding="utf-8"))) if args.dashboard else None
     args.out.mkdir(parents=True, exist_ok=False)
+    if reconciled is not None:
+        with (args.out/"dashboard_calls.jsonl").open("x", encoding="utf-8") as file:
+            for item in reconciled:
+                file.write(json.dumps(item, ensure_ascii=False)+"\n")
+    if args.tariffs:
+        from .billing import calculate_charges
+        charges = calculate_charges(groups, rows, json.loads(args.tariffs.read_text(encoding="utf-8")))
+        with (args.out/"charges.jsonl").open("x", encoding="utf-8") as file:
+            for charge in charges:
+                file.write(json.dumps(charge, ensure_ascii=False)+"\n")
     write_json(args.out/"summary.json", groups)
     (args.out/"summary.md").write_text(report(groups), encoding="utf-8")
     if args.economics:
